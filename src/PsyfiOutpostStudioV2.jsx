@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Sparkles, Copy, RotateCcw, Download, Save, Dice5, ChevronRight, ExternalLink, CheckCircle2, AlertTriangle } from "lucide-react";
+import FullSurpriseForm from "./components/FullSurpriseForm";
 
 const options = {
   feelings: ["peaceful", "curious", "protected", "nostalgic", "fascinated", "lonely", "dreamlike", "sacred", "obsessed", "gently uneasy", "wonder-filled", "melancholic"],
@@ -253,6 +254,7 @@ export default function PsyfiOutpostStudioV2() {
   const [copied, setCopied] = useState("");
   const [copyStatus, setCopyStatus] = useState({ type: "", message: "" });
   const [outputMode, setOutputMode] = useState("dna");
+  const [showFullSurpriseForm, setShowFullSurpriseForm] = useState(false);
   const outputRef = useRef(null);
 
   const pages = ["Emotional foundation", "World personality", "Mystery & presence", "Guardrails", "PSYFI tuning", "Output lab"];
@@ -341,6 +343,79 @@ export default function PsyfiOutpostStudioV2() {
     URL.revokeObjectURL(url);
   }
 
+  const surpriseFull = ({ overallIdea, guardrails, signatureNotes, humanSoul }) => {
+    // Automatically pick random options for fields 1-5
+    const randFeelings = randomPick(options.feelings, 2);
+    const randStoryEnergy = randomPick(options.storyEnergy, 1);
+    const randArchetype = randomPick(options.archetypes, 1)[0];
+    const randMystery = randomPick(options.mystery, 2);
+    const randWorlds = randomPick(options.worlds, 3);
+    const randAtmosphere = randomPick(options.atmosphere, 3);
+    const randActivity = randomPick(options.activity, 1)[0];
+    const randPresence = randomPick(options.presence, 1)[0];
+    const randSignature = randomPick(options.signature, 1)[0];
+    const randStyle = randomPick(options.style, 1);
+    const randPurpose = randomPick(options.purpose, 1)[0];
+    const randShotMode = randomPick(options.shotMode, 1)[0];
+    const randInterior = randomPick(options.interiorPerspective, 1)[0];
+    const randExterior = randomPick(options.exteriorPerspective, 1)[0];
+    const randRoomType = randomPick(options.roomType, 1)[0];
+    const randComposition = randomPick(options.composition, 2);
+    const randLimits = randomPick(options.limits, 2);
+
+    setState((s) => ({
+      ...s,
+      feelings: randFeelings,
+      customFeeling: overallIdea.trim() || "",
+      storyEnergy: randStoryEnergy,
+      customStory: "",
+      archetype: randArchetype,
+      mystery: randMystery,
+      customMystery: "",
+      worldTendencies: randWorlds,
+      customWorld: "",
+      atmosphere: randAtmosphere,
+      customAtmosphere: "",
+      worldActivity: randActivity,
+      creatureAmount: Math.floor(Math.random() * 6),
+      humanPresence: randPresence,
+      signatureNote: randSignature,
+      customSignature: signatureNotes.trim() || "",
+      soul: humanSoul.trim() || "",
+      style: randStyle,
+      customStyle: "",
+      outpostPurpose: randPurpose,
+      customPurpose: "",
+      shotMode: randShotMode,
+      interiorPerspective: randInterior,
+      exteriorPerspective: randExterior,
+      roomType: randRoomType,
+      composition: randComposition,
+      customComposition: "",
+      limits: randLimits,
+      customLimits: guardrails.trim() || "",
+      intensity: {
+        mystery: s.intensity.mystery,
+        naturalism: 4,
+        psychedelia: 3 + Math.floor(Math.random() * 3),
+        coziness: 3 + Math.floor(Math.random() * 3),
+        alienness: 3 + Math.floor(Math.random() * 3),
+        scientificDetail: 2 + Math.floor(Math.random() * 4),
+        luxury: 1 + Math.floor(Math.random() * 5),
+        visualClutter: 1 + Math.floor(Math.random() * 3),
+        scale: 3 + Math.floor(Math.random() * 3),
+        illogicalStructures: 3 + Math.floor(Math.random() * 3),
+        remoteness: 3 + Math.floor(Math.random() * 3),
+        analogDigital: 3 + Math.floor(Math.random() * 3),
+        ancientnessModernity: 3 + Math.floor(Math.random() * 3),
+      },
+    }));
+    // Set step to 5 (Output lab)
+    setStep(5);
+    setOutputMode("prompt"); // Immediately show the prompt
+    setShowFullSurpriseForm(false);
+  };
+
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -350,11 +425,19 @@ export default function PsyfiOutpostStudioV2() {
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight">Scene Psychology Engine</h1>
             <p className="text-neutral-400 mt-3 max-w-3xl">Build emotional Scene DNA first, then add guardrails for style, purpose, shot perspective, room type, composition, and limits.</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={reset}><RotateCcw size={16} className="mr-2"/>Reset</Button>
-            <Button variant="secondary" onClick={exportHistory}><Download size={16} className="mr-2"/>Export</Button>
-          </div>
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={reset}><RotateCcw size={16} className="mr-2"/>Reset</Button>
+              <Button variant="secondary" onClick={exportHistory}><Download size={16} className="mr-2"/>Export</Button>
+              <Button variant="secondary" onClick={() => setShowFullSurpriseForm(true)}>FULL SURPRISE OUTPUT</Button>
+            </div>
         </div>
+
+        {showFullSurpriseForm && (
+          <FullSurpriseForm
+            onSubmit={surpriseFull}
+            onCancel={() => setShowFullSurpriseForm(false)}
+          />
+        )}
 
         <CopyStatus status={copyStatus}/>
 
